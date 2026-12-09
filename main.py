@@ -237,7 +237,6 @@ def main(page: ft.Page):
 
     bottom_bar = ft.Container(
 
-cat << 'EOF' >> main.py
         padding=ft.padding.symmetric(horizontal=4, vertical=4),
         bgcolor="#161b22",
         content=ft.Column(
