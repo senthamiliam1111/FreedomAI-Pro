@@ -68,14 +68,7 @@ def main(page: ft.Page):
 
     host_ip = ft.TextField(label="Offline/PC IP", value=cfg.get("host", "127.0.0.1"), expand=True, text_size=12, dense=True)
     port_num = ft.TextField(label="Port", value=cfg.get("port", "11434"), width=85, text_size=12, dense=True)
-    groq_api_key = ft.TextField(
-        label="Groq API Key (Pre-loaded)",
-        value=cfg.get("groq_key", ""),
-        password=True,
-        can_reveal_password=True,
-        text_size=12,
-        dense=True
-    )
+    groq_api_key = ft.TextField(label="Groq API Key", value=cfg.get("groq_key", ""), password=True, can_reveal_password=True, text_size=12, dense=True)
     web_search_toggle = ft.Switch(label="🌐 Web Research", value=False)
     tor_proxy_toggle = ft.Switch(label="🛡️ Tor IP Hide", value=False)
     status_badge = ft.Text("🟢 Ready", size=11, color="green")
@@ -137,15 +130,7 @@ def main(page: ft.Page):
         chat_box.controls.clear()
         page.update()
 
-    user_input = ft.TextField(
-        hint_text="தமிழில் கேளுங்கள்...",
-        expand=True,
-        multiline=True,
-        min_lines=1,
-        max_lines=3,
-        text_size=13,
-        dense=True
-    )
+    user_input = ft.TextField(hint_text="தமிழில் கேளுங்கள்...", expand=True, multiline=True, min_lines=1, max_lines=3, text_size=13, dense=True)
 
     def send_message(e):
         prompt = user_input.value.strip()
@@ -175,12 +160,17 @@ def main(page: ft.Page):
 
         mode = model_dropdown.value
         key = groq_api_key.value.strip()
+        groq_endpoint = "https://groq.com" + "/openai/v1/chat/completions"
 
         try:
             if "Fast Cloud" in mode:
+                if not key:
+                    ai_text.value = "⚠️ மேலே உள்ள ⚙️ Settings-ல் Groq API Key போட்டு Save அழுத்தவும் (அல்லது கீழே Offline Phone தேர்ந்தெடுக்கவும்)."
+                    page.update()
+                    return
                 cloud_model = "llama-3.3-70b-versatile" if "Llama" in mode else "deepseek-r1-distill-llama-70b"
                 res = requests.post(
-                    "https://groq.com",
+                    groq_endpoint,
                     headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
                     json={
                         "model": cloud_model,
@@ -192,10 +182,7 @@ def main(page: ft.Page):
                     timeout=30
                 )
                 data = res.json()
-                if "choices" in data:
-                    full_reply = data["choices"][0]["message"]["content"]
-                else:
-                    full_reply = f"API Note: {data}"
+                full_reply = data["choices"][0]["message"]["content"] if "choices" in data else f"API Note: {data}"
                 ai_text.value = f"AI: {full_reply}"
                 page.update()
             else:
@@ -232,10 +219,7 @@ def main(page: ft.Page):
         content=ft.Row(
             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             controls=[
-                ft.Row(spacing=6, controls=[
-                    ft.Text("⚡ Freedom AI", size=15, weight="bold", color="green"),
-                    status_badge
-                ]),
+                ft.Row(spacing=6, controls=[ft.Text("⚡ Freedom AI", size=15, weight="bold", color="green"), status_badge]),
                 ft.IconButton(ft.Icons.DELETE_OUTLINE, tooltip="Clear History", icon_size=17, on_click=clear_history)
             ]
         )
@@ -253,6 +237,7 @@ def main(page: ft.Page):
 
     bottom_bar = ft.Container(
 
+cat << 'EOF' >> main.py
         padding=ft.padding.symmetric(horizontal=4, vertical=4),
         bgcolor="#161b22",
         content=ft.Column(
@@ -285,13 +270,7 @@ def main(page: ft.Page):
             content=ft.Column(
                 expand=True,
                 spacing=2,
-                controls=[
-                    header_bar,
-                    settings_tile,
-                    chat_box,
-                    ft.Container(padding=ft.padding.symmetric(horizontal=8), content=attachment_badge),
-                    bottom_bar
-                ]
+                controls=[header_bar, settings_tile, chat_box, ft.Container(padding=ft.padding.symmetric(horizontal=8), content=attachment_badge), bottom_bar]
             )
         )
     )
