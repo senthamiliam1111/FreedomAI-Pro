@@ -150,7 +150,7 @@ def main(page: ft.Page):
                     page.update()
                     return
                 cloud_model = "llama-3.3-70b-versatile" if "Llama" in mode else "deepseek-r1-distill-llama-70b"
-                res = requests.post(groq_url, headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"}, json={"model": cloud_model, "messages": [{"role": "system", "content": sys_msg}, {"role": "user", "content": prompt or "Analyze this file in Tamil."}]}, timeout=30)
+                res = requests.post(groq_url, headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "Mozilla/5.0"}, json={"model": cloud_model, "messages": [{"role": "system", "content": sys_msg}, {"role": "user", "content": prompt or "Analyze this file in Tamil."}]}, timeout=30)
                 data = res.json()
                 full_reply = data["choices"][0]["message"]["content"] if "choices" in data else f"API Note: {data}"
                 ai_text.value = f"AI: {full_reply}"
