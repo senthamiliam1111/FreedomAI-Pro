@@ -1,6 +1,6 @@
 import flet as ft
 import requests, json, os
-from duckduckgo_search import DDGS
+import urllib.parse
 
 HISTORY_FILE = "freedom_chat_history.json"
 CONFIG_FILE = "freedom_config.json"
@@ -23,11 +23,12 @@ def save_json(path, data):
 
 def search_web(query, use_tor=False):
     try:
-        proxy_url = "socks5h://127.0.0.1:9050" if use_tor else None
-        results = DDGS(proxy=proxy_url).text(query, max_results=4)
-        if not results:
-            return ""
-        return "\n--- Live Web Research ---\n" + "\n".join([f"- {r['title']}: {r['body']}" for r in results]) + "\n"
+        q = urllib.parse.quote(query)
+        r = requests.get(f"https://duckduckgo.com{q}&format=json", timeout=8).json()
+        txt = r.get("AbstractText") or ""
+        topics = [t.get("Text", "") for t in r.get("RelatedTopics", [])[:3] if isinstance(t, dict)]
+        combined = (txt + " " + " | ".join(topics)).strip()
+        return f"\n--- Live Web Research ---\n{combined}\n" if combined else ""
     except Exception:
         return ""
 
